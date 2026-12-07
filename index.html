@@ -320,6 +320,9 @@ main { padding-block: var(--s6) calc(var(--s12) + 56px + env(safe-area-inset-bot
 .card.other .slot-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
 .card.other .box { min-height: 52px; }
 .card.other .box:not(.on) { border-style: dashed; }
+.card-note.extra { grid-column: 1 / -1; white-space: normal; }
+.toggle .chev { grid-row: 1; grid-column: 3; }
+.toggle .card-note.extra { margin-top: -6px; padding-bottom: var(--s2); }
 @media (min-width: 768px) { .card.proc.other { grid-template-areas: "head boxes"; } }
 
 /* What's new */
@@ -623,51 +626,65 @@ body { padding-top: env(safe-area-inset-top, 0px); }
 const PROCEDURES = {
   priority: [
     ['ecg', 'ECG Recording (3 and 12 lead)'],
-    ['inj-id', 'Injection, Intradermal (ID)'],
     ['inj-im', 'Injection, Intramuscular (IM)'],
     ['inj-sc', 'Injection, Subcutaneous (SC)'],
     ['iv-cannulation', 'IV Cannulation (Peripheral Venous Catheter)'],
     ['phleb-needle', 'Phlebotomy, Blood Collection Needle'],
     ['phleb-cultures', 'Phlebotomy, Blood Cultures'],
     ['phleb-winged', 'Phlebotomy, Winged Blood Collection Needle'],
-    ['wound-closure', 'Wound Closure, Sutures, Steri-strips or other'],
+    ['nebulisers', 'Respiratory, Nebulisers (administration)'],
+    ['oxygen-therapy', 'Respiratory, Oxygen Therapy (masks / cannula)'],
     ['urinary-cath', 'Urinary Catheterisation (female or male)']
   ],
   required: [
     ['abg', 'Arterial Blood Gases (radial sample)'],
     ['blood-glucose', 'Blood Glucose (machine usage and sample)'],
-    ['iv-infusion', 'IV Infusion (Gravity)'],
     ['iv-bolus', 'Intravenous Bolus (via an IV cannula)'],
     ['med-prep', 'Medication, Preparation (Reconstitution / Dilution)'],
     ['surgical-scrub', 'Surgical Scrubbing'],
     ['urinalysis', 'Urinalysis'],
     ['vbg', 'Venous Blood Gases'],
-    ['oxygen-therapy', 'Respiratory, Oxygen Therapy (masks / cannula)']
+    ['wound-closure', 'Wound Closure, Sutures, Steri-strips or other'],
+    ['wound-swab', 'Wound Swab, Wound or Skin']
   ],
-  /* On the GMC list with no set number. Not counted in the 68. Ids kept from version 1.0 so saved dates carry over. */
+  /* On the GMC list with no set number. Not counted in the 68. */
   others: [
+    ['inj-id', 'Injection, Intradermal (ID)'],
+    ['iv-infusion', 'IV Infusion (Gravity)'],
     ['local-anaesth', 'Local Anaesthetic, Topical or Intradermal'],
     ['ng-tube', 'Naso-gastric Tube (insertion and position check)'],
     ['urine-preg', 'Urine Pregnancy Test'],
-    ['peak-flow', 'Respiratory Function, Peak Flow'],
-    ['nebulisers', 'Respiratory, Nebulisers (administration)'],
-    ['wound-swab', 'Wound Swab, Wound or Skin']
+    ['peak-flow', 'Respiratory Function, Peak Flow']
   ]
 };
-/* Source: "List of Mandatory Procedures that need to be signed off by end of Year 5", starting Year 4 2026-27.
-   Priority 10 x 5 = 50, Required 9 x 2 = 18, total 68 (34 in Year 4, 34 in Year 5). */
+/* Source: "List of Mandatory Procedures that need to be signed off by end of Year 5 - Logbook", starting Year 4 2026-27,
+   checked against the table itself. Priority 10 x 5 = 50, Required 9 x 2 = 18, total 68 (34 in Year 4, 34 in Year 5).
+   Procedure ids never change, so saved dates follow a procedure when it moves group. */
 const TOTAL_SIGN_OFFS = 68;
 const YEAR4_AIM = 34;
 
+/* Which group each procedure was in, by saved data version, so older data converts correctly.
+   Data v3 = app 1.0, v4 = app 1.1. Anything not listed as priority or other was required. */
+const KIND_HISTORY = {
+  3: { priority: ['ecg', 'inj-id', 'inj-im', 'inj-sc', 'iv-cannulation', 'phleb-needle', 'phleb-cultures', 'phleb-winged', 'wound-closure', 'urinary-cath'], other: [] },
+  4: { priority: ['ecg', 'inj-id', 'inj-im', 'inj-sc', 'iv-cannulation', 'phleb-needle', 'phleb-cultures', 'phleb-winged', 'wound-closure', 'urinary-cath'],
+       other: ['local-anaesth', 'ng-tube', 'urine-preg', 'peak-flow', 'nebulisers', 'wound-swab'] }
+};
+
 /* Changes tracker. Newest first. Shown once after an update and from More. Keep CHANGELOG.md in step. */
-const APP_VERSION = '1.1';
+const APP_VERSION = '1.2';
 const CHANGES = [
+  { v: '1.2', date: '2026-12-07', items: [
+    'Corrects the groups. Version 1.1 put six procedures in the wrong group. They now match the official table.',
+    'Priority (4 attempts + 1 competency): ECG, IM and SC injections, IV cannulation, the three phlebotomy procedures, nebulisers, oxygen therapy and urinary catheterisation.',
+    'Required (2 attempts): ABGs, blood glucose, IV bolus, medication preparation, surgical scrubbing, urinalysis, VBGs, wound closure and wound swab.',
+    'Others (not counted): intradermal injection, IV infusion (gravity), local anaesthetic, NG tube, urine pregnancy test and peak flow.',
+    'No dates are lost. If a procedure now has fewer boxes than the dates you logged, the extra dates are listed on its card.'
+  ]},
   { v: '1.1', date: '2026-12-07', items: [
-    'Procedures now match the official Mandatory Procedures list: 10 Priority (5 sign offs each) and 9 Required (2 each), 68 in total by the end of Year 5.',
-    'Local anaesthetic, NG tube, urine pregnancy test, peak flow, nebulisers and wound swab moved to a new Others section. They are on the GMC list but have no set number and do not count towards the 68. You can still log them as often as you like.',
-    'The Procedures tab shows how many of the 68 you have, with 34 as the aim for Year 4.',
-    'Everything you logged before is kept, including dates for the six that moved. Backup files from version 1.0 still restore.',
-    'More shows the app version and this list of changes.'
+    'Added the Others section and the running total out of 68, with 34 as the aim for Year 4.',
+    'More shows the app version and this list of changes.',
+    'Some procedures were put in the wrong group in this version. Fixed in 1.2.'
   ]},
   { v: '1.0', date: '2026-10-06', items: [
     'First release: procedures, block requirements for all seven sections, backup and restore, and printable logs.'
@@ -849,7 +866,6 @@ const ROTATION = {
   const OTHER_MAX = 12; // most dates kept for one Others procedure
   if (COUNTED.reduce((a, p) => a + p.total, 0) !== TOTAL_SIGN_OFFS) throw new Error('Procedure totals do not add up to ' + TOTAL_SIGN_OFFS);
   const PROC_BY_ID = Object.fromEntries(PROC.map(p => [p.id, p]));
-  const MOVED_IN_1_1 = PROCEDURES.others.map(([id]) => id);
   const CAT_NAME = Object.fromEntries(CATEGORIES);
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
   const ITEMS = {};
@@ -875,10 +891,18 @@ const ROTATION = {
   const blockOf = it => BLOCKS.find(b => b.spec === it.spec);
 
   /* ---------- state and storage ---------- */
-  /* Data version 4 (app 1.1): Others procedures keep a list of dates with no fixed length.
-     Version 3 data (app 1.0) loads unchanged: every procedure keeps its id, so dates carry over. */
-  const DATA_V = 4;
-  const blank = () => ({ v: DATA_V, section: null, p: {}, b: {}, backupAt: null });
+  /* Saved data versions: 3 = app 1.0, 4 = app 1.1, 5 = app 1.2.
+     p: dates per procedure id. Priority and Required keep fixed boxes; Others keep a list with no gaps.
+     x: dates that no longer fit after a procedure moved to a group with fewer boxes. Shown on the card, never dropped. */
+  const DATA_V = 5;
+  const blank = () => ({ v: DATA_V, section: null, p: {}, x: {}, b: {}, backupAt: null });
+  const kindIn = (v, id) => {
+    if (v >= DATA_V) return PROC_BY_ID[id].kind;
+    const h = KIND_HISTORY[v] || KIND_HISTORY[3];
+    return h.priority.includes(id) ? 'priority' : h.other.includes(id) ? 'other' : 'required';
+  };
+  const countDates = (p, x) => [p, x].reduce((a, o) => a + Object.keys(o || {}).filter(k => PROC_BY_ID[k])
+    .reduce((n, k) => n + (Array.isArray(o[k]) ? o[k].filter(isISO).length : 0), 0), 0);
   const validSection = n => Number.isInteger(n) && n >= 1 && n <= 7;
   let state = blank();
   let storageOK = true;
@@ -894,16 +918,31 @@ const ROTATION = {
       rb[m ? LEGACY[Number(m[1]) - 1] + '.' + m[2] : k] = rb0[k];
     });
     if (raw && validSection(Number(raw.section))) out.section = Number(raw.section);
+    // Files with no version number come from app 1.0.
+    const srcV = raw && Number.isInteger(raw.v) ? raw.v : 3;
+    const rx = raw && typeof raw.x === 'object' && raw.x ? raw.x : {};
     PROC.forEach(p => {
       const arr = Array.isArray(rp[p.id]) ? rp[p.id] : [];
+      const kept = Array.isArray(rx[p.id]) ? rx[p.id].filter(isISO) : [];
+      let slots, extra;
       if (p.kind === 'other') {
-        // Version 1.0 kept these as two fixed boxes that could have a gap; keep every date, in order, with no gaps.
-        const dates = arr.filter(isISO).slice(0, OTHER_MAX);
-        if (dates.length) out.p[p.id] = dates;
-        return;
+        // Every date, in order, with no gaps.
+        const dates = arr.filter(isISO).concat(kept);
+        slots = dates.slice(0, OTHER_MAX);
+        extra = dates.slice(OTHER_MAX);
+      } else if (kindIn(srcV, p.id) === p.kind) {
+        // Same group as when saved: every box stays where it was.
+        slots = Array.from({ length: p.total }, (_, i) => (isISO(arr[i]) ? arr[i] : null));
+        extra = arr.slice(p.total).filter(isISO).concat(kept);
+      } else {
+        // Moved group: fill attempt boxes with the earliest dates. Never fill the competency box, which needs its own assessment.
+        const dates = arr.filter(isISO).concat(kept).sort();
+        const room = p.kind === 'priority' ? 4 : p.total;
+        slots = Array.from({ length: p.total }, (_, i) => (i < room && i < dates.length ? dates[i] : null));
+        extra = dates.slice(room);
       }
-      const slots = Array.from({ length: p.total }, (_, i) => (isISO(arr[i]) ? arr[i] : null));
       if (slots.some(Boolean)) out.p[p.id] = slots;
+      if (extra.length) out.x[p.id] = extra.slice(0, 40);
     });
     Object.values(ITEMS).forEach(it => {
       const r = rb[it.id];
@@ -923,19 +962,23 @@ const ROTATION = {
     return out;
   }
 
-  let movedDates = 0; // dates found on the six procedures that moved to Others, shown in What's new
+  let updateNote = null; // what the update did to this person's dates, shown once in What's new
   function load() {
     try {
       const s = localStorage.getItem(KEY);
       const raw = s ? JSON.parse(s) : null;
-      if (raw && !(raw.v >= DATA_V)) {
-        // First load after updating from 1.0: keep an untouched copy, count what moved, then store the new format.
-        try { if (!localStorage.getItem(KEY + '.before-1.1')) localStorage.setItem(KEY + '.before-1.1', s); } catch (e) { /* the old data still loads below */ }
-        const rp = raw.p && typeof raw.p === 'object' ? raw.p : {};
-        movedDates = MOVED_IN_1_1.reduce((a, id) => a + (Array.isArray(rp[id]) ? rp[id].filter(isISO).length : 0), 0);
+      const older = raw && !(raw.v >= DATA_V);
+      if (older) {
+        // First load after an update: keep an untouched copy of the old data before converting it.
+        try { const k = KEY + '.before-' + APP_VERSION; if (!localStorage.getItem(k)) localStorage.setItem(k, s); } catch (e) { /* the old data still loads below */ }
       }
       state = raw ? sanitize(raw) : blank();
-      if (raw && !(raw.v >= DATA_V)) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* sanitize runs on every load anyway */ } }
+      if (older) {
+        const n = countDates(state.p, state.x);
+        updateNote = (n ? 'All ' + plural(n, 'procedure date', 'procedure dates') + ' you logged are kept.' : 'Everything you logged is kept.') +
+          (Object.keys(state.x).length ? ' Where a procedure now has fewer boxes, the extra dates are listed on its card.' : '');
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* sanitize runs on every load anyway */ }
+      }
       localStorage.setItem(KEY + '.probe', '1');
       localStorage.removeItem(KEY + '.probe');
       storageOK = true;
@@ -968,7 +1011,8 @@ const ROTATION = {
   const specColour = sp => ({ c: 'var(--s-' + sp.key + ')', cs: 'var(--s-' + sp.key + '-solid)' });
   const blockColour = b => specColour(b.spec);
   const kindColour = p => (p.kind === 'priority' ? 'var(--pri)' : p.kind === 'required' ? 'var(--req)' : 'var(--oth)');
-  const hasData = () => Object.keys(state.p).length > 0 || Object.keys(state.b).length > 0;
+  const hasData = () => Object.keys(state.p).length > 0 || Object.keys(state.x).length > 0 || Object.keys(state.b).length > 0;
+  const extraNote = p => (state.x[p.id] ? '<span class="card-note extra">Also logged: ' + state.x[p.id].map(fmtShort).join(', ') + '</span>' : '');
 
   /* ---------- ranking (weighted even fill) ---------- */
   function ranking() {
@@ -1038,7 +1082,7 @@ const ROTATION = {
     if (n < OTHER_MAX) boxes.push(procBox(p, n, null, scope));
     return '<div class="card proc other" data-card="p:' + p.id + '" style="--c: var(--oth)">' +
       '<div class="card-head"><span class="card-title">' + esc(p.name) + '</span>' +
-      '<span class="card-count">' + (n ? n + ' logged' : 'None logged') + '</span></div>' +
+      '<span class="card-count">' + (n ? n + ' logged' : 'None logged') + '</span>' + extraNote(p) + '</div>' +
       '<div class="boxes slot-grid">' + boxes.join('') + '</div></div>';
   }
 
@@ -1050,7 +1094,7 @@ const ROTATION = {
     const open = opts.open || openCards.has(p.id);
     const kind = opts.kind ? '<span class="card-kind">' + (p.kind === 'priority' ? 'Priority' : 'Required') + '</span>' : '';
     const inner = '<span class="card-title">' + kind + esc(p.name) + '</span>' +
-      '<span class="card-count" aria-label="' + n + ' of ' + p.total + ' signed off">' + n + ' of ' + p.total + '</span>';
+      '<span class="card-count" aria-label="' + n + ' of ' + p.total + ' signed off">' + n + ' of ' + p.total + '</span>' + extraNote(p);
     const gid = scope + '-grid-' + p.id;
     const head = complete && !opts.open
       ? '<button type="button" class="toggle" data-toggle="' + p.id + '" data-fk="' + scope + '|t|' + p.id + '" aria-expanded="' + open + '" aria-controls="' + gid + '">' + inner + '<span class="chev" aria-hidden="true"></span></button>'
@@ -1590,7 +1634,7 @@ const ROTATION = {
   const idbGet = k => idb('readonly', s => s.get(k));
   const idbSet = (k, v) => idb('readwrite', s => s.put(v, k));
 
-  const exportData = () => JSON.stringify({ app: 'y4signoffs', v: DATA_V, appVersion: APP_VERSION, exportedAt: new Date().toISOString(), section: state.section, p: state.p, b: state.b }, null, 1);
+  const exportData = () => JSON.stringify({ app: 'y4signoffs', v: DATA_V, appVersion: APP_VERSION, exportedAt: new Date().toISOString(), section: state.section, p: state.p, x: state.x, b: state.b }, null, 1);
   const fileName = () => 'sign-offs-backup-' + today() + '.json';
 
   async function writeHandle() {
@@ -1673,7 +1717,7 @@ const ROTATION = {
     closeDialog(more);
     if (!raw || raw.app !== 'y4signoffs') return say('That file is not a sign offs backup. Choose a file saved with Back up.');
     pending = sanitize(raw);
-    const pd = Object.values(pending.p).flat().filter(Boolean).length;
+    const pd = countDates(pending.p, pending.x);
     const bd = Object.values(pending.b).reduce((a, r) => a + (r.s ? r.s.filter(Boolean).length : 0), 0);
     const when = typeof raw.exportedAt === 'string' && !isNaN(Date.parse(raw.exportedAt)) ? ' from ' + fmtLong(iso(new Date(raw.exportedAt))) : '';
     $('#confirm-sub').textContent = 'The backup' + when + ' has ' + plural(pd, 'procedure date', 'procedure dates') + ' and ' + plural(bd, 'block date', 'block dates') + '. It replaces everything saved on this device.';
@@ -1748,10 +1792,7 @@ const ROTATION = {
     let seen = null;
     try { seen = localStorage.getItem(SEEN_KEY); localStorage.setItem(SEEN_KEY, APP_VERSION); } catch (e) { return; }
     if (seen === APP_VERSION || !state.section) return;
-    const note = movedDates
-      ? 'Your ' + plural(movedDates, 'date', 'dates') + ' for the six procedures that moved ' + (movedDates === 1 ? 'is' : 'are') + ' kept under Others on the Procedures tab.'
-      : 'Everything you logged before is kept.';
-    openChanges('Updated to version ' + APP_VERSION + '. ' + note);
+    openChanges('Updated to version ' + APP_VERSION + '. ' + (updateNote || 'Everything you logged is kept.'));
   }
 
   /* ---------- boot ---------- */
