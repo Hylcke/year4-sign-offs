@@ -101,9 +101,9 @@ Your ticks are saved **only on your device**. Tap **More**, then **Back up**, an
 | Tab | What it does |
 |---|---|
 | **Next** | Opens on today. Shows the five procedures most worth chasing and what is still outstanding in your current block, with the days left until the deadline. |
-| **Procedures** | All 25 mandatory procedures. Priority procedures have four attempts and a competency assessment; Required procedures have two attempts. Filter by Outstanding, All or Complete. |
+| **Procedures** | The 68 mandatory sign offs from the official list: 10 Priority procedures with four attempts and a competency assessment, and 9 Required procedures with two attempts. A running total shows how many of the 68 you have. Six more procedures on the GMC list sit under Others: log them as often as you like, but they do not count. Filter by Outstanding, All or Complete. |
 | **Blocks** | All seven blocks for your section, each with its own colour, dates and deadline. Learning goals, case logs, workplace assessments, attendance, reflections and core cases, with one box per item you need. |
-| **More** | Your section, backup and restore, and how to add the app to your home screen. |
+| **More** | Your section, backup and restore, the app version with a list of changes, and how to add the app to your home screen. |
 
 <br>
 
@@ -175,7 +175,7 @@ Each procedure with empty boxes gets a score:
 score = (empty boxes ÷ total boxes) × weight  +  (days since last sign off ÷ 120) × 0.25
 ```
 
-The weight is 1.35 for Priority and 1.0 for Required. Days since the last sign off are capped at 120, and a procedure with nothing logged counts as 120. Higher scores come first, with ties broken alphabetically. The list is worked out each time you open Next and holds still while you use it.
+The weight is 1.35 for Priority and 1.0 for Required. Others are never ranked. Days since the last sign off are capped at 120, and a procedure with nothing logged counts as 120. Higher scores come first, with ties broken alphabetically. The list is worked out each time you open Next and holds still while you use it.
 
 <br>
 
@@ -183,11 +183,17 @@ The weight is 1.35 for Priority and 1.0 for Required. Days since the last sign o
 
 | File | What it is |
 |---|---|
-| [Pocket booklet](print/pocket-booklet-a5.pdf) | One A4 sheet that folds into an A5 booklet: cover, Priority, Required and notes. |
-| [A4 procedure sheet](print/procedure-sheet-a4.pdf) | All 25 procedures on a single page. |
+| [Pocket booklet](print/pocket-booklet-a5.pdf) | One A4 sheet that folds into an A5 booklet: cover, Priority, Required, Others and notes. |
+| [A4 procedure sheet](print/procedure-sheet-a4.pdf) | All 25 procedures on a single page: Priority, Required and Others. |
 | [Quick start guide](print/year4-sign-offs-quick-start.pdf) | Two pages with the QR code and step by step setup. |
 
 Print the booklet on A4, **actual size**, **double-sided** with the printer's normal setting (**flip on long edge**), then fold along the small marks at the top and bottom of the centre line. If the inside comes out upside down, switch to flip on short edge.
+
+<br>
+
+## Changes
+
+The app shows its version under **More**, and **See changes** lists what changed. The full list is in [CHANGELOG.md](CHANGELOG.md). Updates keep your data: you do not need to back up and restore to get a new version.
 
 <br>
 
@@ -195,6 +201,7 @@ Print the booklet on A4, **actual size**, **double-sided** with the printer's no
 
 - This is an independent study aid made by a student. It is **not an official University of Aberdeen or NHS tool**.
 - **SPARK and the ePortfolio remain the official record.** Always log your sign offs there.
+- Procedure numbers come from the official *List of Mandatory Procedures that need to be signed off by end of Year 5* (starting Year 4, 2026-27): 68 in total, 34 in Year 4 and 34 in Year 5.
 - The block requirements were taken from the Section 4 ePortfolio for 2026-27 and are assumed to be the same for each specialty in every section. **Check them against your own ePortfolio**, and report anything that differs.
 - Never store patient identifiable information in notes.
 
@@ -211,12 +218,20 @@ sw.js                  offline cache
 icons/                 app icons
 images/                button and QR code used in this README
 print/                 printable PDFs
+print/src/             HTML the PDFs are printed from
+CHANGELOG.md           list of changes, also shown in the app
 screenshots/           app screenshots used in this README
 ```
 
 **Publishing:** in the repository, open **Settings**, then **Pages**, set the source to **Deploy from a branch**, choose **main** and **/ (root)**, and save. The site appears at `https://hylcke.github.io/year4-sign-offs/` within a few minutes.
 
-**Updating:** upload the changed files with the same names and commit. When `index.html` changes, also raise the version number at the top of `sw.js` (for example `signoffs-v3` to `signoffs-v4`) so phones pick up the new copy. Users see the update the second time they open the app.
+**Updating:** upload the changed files with the same names and commit. When `index.html` changes:
+
+1. Raise the version number at the top of `sw.js` (for example `signoffs-v4` to `signoffs-v5`) so phones pick up the new copy. Users see the update the second time they open the app.
+2. Raise `APP_VERSION` and add an entry to `CHANGES` near the top of the script, and add the same entry to `CHANGELOG.md`.
+3. If you change how data is saved, raise `DATA_V` and teach `sanitize()` to read the older format, so nobody loses their dates. Never rename a procedure id.
+
+**Printing:** `python3 print/src/build.py` rewrites the HTML in `print/src/` from the procedure lists in `index.html`, so paper and app match. Then print each file with headless Chrome, for example `google-chrome --headless --no-pdf-header-footer --print-to-pdf=print/procedure-sheet-a4.pdf print/src/procedure-sheet-a4.html`.
 
 <br>
 

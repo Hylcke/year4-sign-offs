@@ -29,7 +29,7 @@
 
   --s-amc: #4338ca; --s-mh: #854d0e; --s-scc: #0369a1; --s-gp: #be185d; --s-ltc: #0e7490; --s-rch: #9a3412; --s-spd: #6d28d9;
   --s-amc-solid: #4338ca; --s-mh-solid: #a16207; --s-scc-solid: #0369a1; --s-gp-solid: #be185d; --s-ltc-solid: #0e7490; --s-rch-solid: #c2410c; --s-spd-solid: #6d28d9;
-  --pri: #4338ca; --req: #0369a1;
+  --pri: #4338ca; --req: #0369a1; --oth: #475569;
   --on-solid: #ffffff;
 
   --ok: #166534;
@@ -73,7 +73,7 @@
     --bg: #0c0e12; --surface: #161a20; --track: #1d2128; --seg-on: #333a45;
     --fg: #eef0f4; --fg-2: #b6bcc6; --fg-3: #8d95a2; --line: #272c35; --line-strong: #414957;
     --s-amc: #a5b4fc; --s-mh: #fde047; --s-scc: #7dd3fc; --s-gp: #f9a8d4; --s-ltc: #67e8f9; --s-rch: #fdba74; --s-spd: #c4b5fd;
-    --pri: #a5b4fc; --req: #7dd3fc;
+    --pri: #a5b4fc; --req: #7dd3fc; --oth: #cbd5e1;
     --ok: #86efac; --ok-bg: #14301f; --ok-line: #2b6a43; --ok-solid: #22a05a; --ok-solid-fg: #04130a; --ok-card: #102117;
     --danger: #ff8a7a; --accent: #a5b4fc; --accent-fg: #0c0e12;
     --inverse: #eef0f4; --inverse-fg: #101318; --inverse-accent: #4338ca;
@@ -87,7 +87,7 @@
   --bg: #0c0e12; --surface: #161a20; --track: #1d2128; --seg-on: #333a45;
   --fg: #eef0f4; --fg-2: #b6bcc6; --fg-3: #8d95a2; --line: #272c35; --line-strong: #414957;
   --s-amc: #a5b4fc; --s-mh: #fde047; --s-scc: #7dd3fc; --s-gp: #f9a8d4; --s-ltc: #67e8f9; --s-rch: #fdba74; --s-spd: #c4b5fd;
-  --pri: #a5b4fc; --req: #7dd3fc;
+  --pri: #a5b4fc; --req: #7dd3fc; --oth: #cbd5e1;
   --ok: #86efac; --ok-bg: #14301f; --ok-line: #2b6a43; --ok-solid: #22a05a; --ok-solid-fg: #04130a; --ok-card: #102117;
   --danger: #ff8a7a; --accent: #a5b4fc; --accent-fg: #0c0e12;
   --inverse: #eef0f4; --inverse-fg: #101318; --inverse-accent: #4338ca;
@@ -307,6 +307,28 @@ main { padding-block: var(--s6) calc(var(--s12) + 56px + env(safe-area-inset-bot
 .more-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .more-row .more-text { font-size: var(--text-body); color: var(--fg); font-weight: var(--w-medium); }
 
+/* Procedures summary and Others */
+.proc-sum { margin: calc(var(--s2) * -1) var(--s1) var(--s6); }
+.proc-sum-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+.proc-sum-n { font-size: var(--text-h2); font-weight: var(--w-semi); font-variant-numeric: tabular-nums; }
+.proc-sum-l { font-size: var(--text-2); color: var(--fg-3); }
+.meter { height: 8px; margin: var(--s2) 0; border-radius: 4px; background: var(--track); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--ok-solid); }
+.proc-sum-aim { font-size: var(--text-2); color: var(--fg-2); }
+.sec-note { margin: calc(var(--s2) * -1) var(--s1) var(--s3); font-size: var(--text-2); color: var(--fg-2); }
+.section[hidden] { display: none; }
+.card.other .slot-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+.card.other .box { min-height: 52px; }
+.card.other .box:not(.on) { border-style: dashed; }
+@media (min-width: 768px) { .card.proc.other { grid-template-areas: "head boxes"; } }
+
+/* What's new */
+.changes { display: grid; gap: var(--s4); }
+.changes h3 { font-size: var(--text-body); }
+.changes ul { margin: var(--s2) 0 0; padding-left: 1.1em; display: grid; gap: var(--s2); font-size: var(--text-2); color: var(--fg-2); }
+.changes-note { padding: var(--s3); border-radius: var(--r-md); background: var(--ok-bg); color: var(--ok); font-size: var(--text-2); }
+.changes-note[hidden] { display: none; }
+
 /* Section setup */
 body.first-run .tabbar { display: none; }
 body.first-run main { padding-bottom: var(--s12); }
@@ -441,6 +463,11 @@ body { padding-top: env(safe-area-inset-top, 0px); }
 
     <section class="panel" id="panel-procedures" aria-labelledby="proc-h" hidden>
       <h1 class="page-title" id="proc-h" tabindex="-1">Procedures</h1>
+      <div class="proc-sum">
+        <div class="proc-sum-top"><span class="proc-sum-n" id="proc-sum-n"></span><span class="proc-sum-l">mandatory sign offs</span></div>
+        <div class="meter" role="progressbar" aria-label="Mandatory sign offs" aria-valuemin="0" aria-valuemax="68" aria-valuenow="0"><i id="proc-sum-bar"></i></div>
+        <p class="proc-sum-aim" id="proc-sum-aim"></p>
+      </div>
       <div class="filter seg" role="group" aria-label="Show">
         <button type="button" data-filter="outstanding">Outstanding</button>
         <button type="button" data-filter="all">All</button>
@@ -459,6 +486,11 @@ body { padding-top: env(safe-area-inset-top, 0px); }
           <div class="labels-strip" aria-hidden="true"><span></span><div class="proc-grid box-labels"><span class="att-l" style="grid-column: 1 / span 2">Attempts</span></div></div>
         </div>
         <div class="cards" id="req-list"></div>
+      </section>
+      <section class="section" id="oth-sec" aria-labelledby="oth-h" style="--c: var(--oth)">
+        <div class="sec-head"><h2 id="oth-h">Others</h2><span class="count" id="oth-count"></span></div>
+        <p class="sec-note">On the GMC list, with no set number. They do not count towards the 68. Log them if you want a record.</p>
+        <div class="cards" id="oth-list"></div>
       </section>
     </section>
 
@@ -542,6 +574,13 @@ body { padding-top: env(safe-area-inset-top, 0px); }
       </div>
       <input type="file" id="restore-file" accept="application/json,.json" class="vh" tabindex="-1" aria-hidden="true">
     </div>
+    <div class="more-group">
+      <h3>About</h3>
+      <div class="more-row">
+        <p class="more-text" id="more-version"></p>
+        <button class="btn" type="button" id="open-changes">See changes</button>
+      </div>
+    </div>
     <div class="more-group" id="install-tip">
       <h3>Add to home screen</h3>
       <p class="more-text">In Safari, tap Share, then Add to Home Screen. It then opens like an app and works offline.</p>
@@ -549,6 +588,18 @@ body { padding-top: env(safe-area-inset-top, 0px); }
     <div class="dlg-actions">
       <span class="spacer"></span>
       <button class="btn" type="button" data-close>Close</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-changes" aria-labelledby="changes-title">
+  <form method="dialog" class="more-form">
+    <h2 id="changes-title">What's new</h2>
+    <p class="changes-note" id="changes-note" hidden></p>
+    <div class="changes" id="changes-list"></div>
+    <div class="dlg-actions">
+      <span class="spacer"></span>
+      <button class="btn primary" type="button" data-close>Close</button>
     </div>
   </form>
 </dialog>
@@ -587,19 +638,41 @@ const PROCEDURES = {
     ['blood-glucose', 'Blood Glucose (machine usage and sample)'],
     ['iv-infusion', 'IV Infusion (Gravity)'],
     ['iv-bolus', 'Intravenous Bolus (via an IV cannula)'],
-    ['local-anaesth', 'Local Anaesthetic, Topical or Intradermal'],
     ['med-prep', 'Medication, Preparation (Reconstitution / Dilution)'],
-    ['ng-tube', 'Naso-gastric Tube (insertion and position check)'],
     ['surgical-scrub', 'Surgical Scrubbing'],
-    ['urine-preg', 'Urine Pregnancy Test'],
     ['urinalysis', 'Urinalysis'],
     ['vbg', 'Venous Blood Gases'],
+    ['oxygen-therapy', 'Respiratory, Oxygen Therapy (masks / cannula)']
+  ],
+  /* On the GMC list with no set number. Not counted in the 68. Ids kept from version 1.0 so saved dates carry over. */
+  others: [
+    ['local-anaesth', 'Local Anaesthetic, Topical or Intradermal'],
+    ['ng-tube', 'Naso-gastric Tube (insertion and position check)'],
+    ['urine-preg', 'Urine Pregnancy Test'],
+    ['peak-flow', 'Respiratory Function, Peak Flow'],
     ['nebulisers', 'Respiratory, Nebulisers (administration)'],
-    ['oxygen-therapy', 'Respiratory, Oxygen Therapy (masks / cannula)'],
-    ['wound-swab', 'Wound Swab, Wound or Skin'],
-    ['peak-flow', 'Respiratory Function, Peak Flow']
+    ['wound-swab', 'Wound Swab, Wound or Skin']
   ]
 };
+/* Source: "List of Mandatory Procedures that need to be signed off by end of Year 5", starting Year 4 2026-27.
+   Priority 10 x 5 = 50, Required 9 x 2 = 18, total 68 (34 in Year 4, 34 in Year 5). */
+const TOTAL_SIGN_OFFS = 68;
+const YEAR4_AIM = 34;
+
+/* Changes tracker. Newest first. Shown once after an update and from More. Keep CHANGELOG.md in step. */
+const APP_VERSION = '1.1';
+const CHANGES = [
+  { v: '1.1', date: '2026-12-07', items: [
+    'Procedures now match the official Mandatory Procedures list: 10 Priority (5 sign offs each) and 9 Required (2 each), 68 in total by the end of Year 5.',
+    'Local anaesthetic, NG tube, urine pregnancy test, peak flow, nebulisers and wound swab moved to a new Others section. They are on the GMC list but have no set number and do not count towards the 68. You can still log them as often as you like.',
+    'The Procedures tab shows how many of the 68 you have, with 34 as the aim for Year 4.',
+    'Everything you logged before is kept, including dates for the six that moved. Backup files from version 1.0 still restore.',
+    'More shows the app version and this list of changes.'
+  ]},
+  { v: '1.0', date: '2026-10-06', items: [
+    'First release: procedures, block requirements for all seven sections, backup and restore, and printable logs.'
+  ]}
+];
 
 const CATEGORIES = [
   ['lg', 'Learning Goals'],
@@ -769,9 +842,14 @@ const ROTATION = {
   /* ---------- content model ---------- */
   const PROC = [
     ...PROCEDURES.priority.map(([id, name]) => ({ id, name, kind: 'priority', total: 5, weight: 1.35 })),
-    ...PROCEDURES.required.map(([id, name]) => ({ id, name, kind: 'required', total: 2, weight: 1.0 }))
+    ...PROCEDURES.required.map(([id, name]) => ({ id, name, kind: 'required', total: 2, weight: 1.0 })),
+    ...PROCEDURES.others.map(([id, name]) => ({ id, name, kind: 'other', total: 0, weight: 0 }))
   ];
+  const COUNTED = PROC.filter(p => p.kind !== 'other');
+  const OTHER_MAX = 12; // most dates kept for one Others procedure
+  if (COUNTED.reduce((a, p) => a + p.total, 0) !== TOTAL_SIGN_OFFS) throw new Error('Procedure totals do not add up to ' + TOTAL_SIGN_OFFS);
   const PROC_BY_ID = Object.fromEntries(PROC.map(p => [p.id, p]));
+  const MOVED_IN_1_1 = PROCEDURES.others.map(([id]) => id);
   const CAT_NAME = Object.fromEntries(CATEGORIES);
   const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48);
   const ITEMS = {};
@@ -797,7 +875,10 @@ const ROTATION = {
   const blockOf = it => BLOCKS.find(b => b.spec === it.spec);
 
   /* ---------- state and storage ---------- */
-  const blank = () => ({ v: 3, section: null, p: {}, b: {}, backupAt: null });
+  /* Data version 4 (app 1.1): Others procedures keep a list of dates with no fixed length.
+     Version 3 data (app 1.0) loads unchanged: every procedure keeps its id, so dates carry over. */
+  const DATA_V = 4;
+  const blank = () => ({ v: DATA_V, section: null, p: {}, b: {}, backupAt: null });
   const validSection = n => Number.isInteger(n) && n >= 1 && n <= 7;
   let state = blank();
   let storageOK = true;
@@ -815,6 +896,12 @@ const ROTATION = {
     if (raw && validSection(Number(raw.section))) out.section = Number(raw.section);
     PROC.forEach(p => {
       const arr = Array.isArray(rp[p.id]) ? rp[p.id] : [];
+      if (p.kind === 'other') {
+        // Version 1.0 kept these as two fixed boxes that could have a gap; keep every date, in order, with no gaps.
+        const dates = arr.filter(isISO).slice(0, OTHER_MAX);
+        if (dates.length) out.p[p.id] = dates;
+        return;
+      }
       const slots = Array.from({ length: p.total }, (_, i) => (isISO(arr[i]) ? arr[i] : null));
       if (slots.some(Boolean)) out.p[p.id] = slots;
     });
@@ -836,10 +923,19 @@ const ROTATION = {
     return out;
   }
 
+  let movedDates = 0; // dates found on the six procedures that moved to Others, shown in What's new
   function load() {
     try {
       const s = localStorage.getItem(KEY);
-      state = s ? sanitize(JSON.parse(s)) : blank();
+      const raw = s ? JSON.parse(s) : null;
+      if (raw && !(raw.v >= DATA_V)) {
+        // First load after updating from 1.0: keep an untouched copy, count what moved, then store the new format.
+        try { if (!localStorage.getItem(KEY + '.before-1.1')) localStorage.setItem(KEY + '.before-1.1', s); } catch (e) { /* the old data still loads below */ }
+        const rp = raw.p && typeof raw.p === 'object' ? raw.p : {};
+        movedDates = MOVED_IN_1_1.reduce((a, id) => a + (Array.isArray(rp[id]) ? rp[id].filter(isISO).length : 0), 0);
+      }
+      state = raw ? sanitize(raw) : blank();
+      if (raw && !(raw.v >= DATA_V)) { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* sanitize runs on every load anyway */ } }
       localStorage.setItem(KEY + '.probe', '1');
       localStorage.removeItem(KEY + '.probe');
       storageOK = true;
@@ -864,19 +960,20 @@ const ROTATION = {
   }
 
   const slotsOf = p => state.p[p.id] || Array(p.total).fill(null);
-  const procDone = p => slotsOf(p).every(Boolean);
+  const procDone = p => p.kind !== 'other' && slotsOf(p).every(Boolean);
+  const signedOff = () => COUNTED.reduce((a, p) => a + slotsOf(p).filter(Boolean).length, 0);
   const rec = id => state.b[id] || {};
   const itemSlots = it => rec(it.id).s || Array(it.n).fill(null);
   const isDone = it => itemSlots(it).every(Boolean);
   const specColour = sp => ({ c: 'var(--s-' + sp.key + ')', cs: 'var(--s-' + sp.key + '-solid)' });
   const blockColour = b => specColour(b.spec);
-  const kindColour = p => (p.kind === 'priority' ? 'var(--pri)' : 'var(--req)');
+  const kindColour = p => (p.kind === 'priority' ? 'var(--pri)' : p.kind === 'required' ? 'var(--req)' : 'var(--oth)');
   const hasData = () => Object.keys(state.p).length > 0 || Object.keys(state.b).length > 0;
 
   /* ---------- ranking (weighted even fill) ---------- */
   function ranking() {
     const t = today();
-    return PROC.map(p => {
+    return COUNTED.map(p => {
       const filled = slotsOf(p).filter(Boolean);
       const remaining = p.total - filled.length;
       if (remaining === 0) return null;
@@ -916,7 +1013,7 @@ const ROTATION = {
   let nextOrder = null;
 
   /* ---------- boxes and cards ---------- */
-  const procSlotLabel = (p, i) => (p.kind === 'priority' && i === 4 ? 'Competency assessment' : 'Attempt ' + (i + 1));
+  const procSlotLabel = (p, i) => (p.kind === 'other' ? 'Log ' + (i + 1) : p.kind === 'priority' && i === 4 ? 'Competency assessment' : 'Attempt ' + (i + 1));
   const itemSlotLabel = (it, i) => (it.n === 1 ? 'Done' : (i + 1) + ' of ' + it.n);
 
   function procBox(p, i, val, scope) {
@@ -933,7 +1030,20 @@ const ROTATION = {
       '" data-fk="' + scope + '|b|' + it.id + '|' + i + '" aria-label="' + esc(label) + '">' + (val ? '<span class="d">' + fmtShort(val) + '</span>' : '') + '</button>';
   }
 
+  /* Others: one box per date logged, plus one empty box to log another. Never "complete". */
+  function otherCard(p, scope) {
+    const dates = slotsOf(p);
+    const n = dates.length;
+    const boxes = dates.map((v, i) => procBox(p, i, v, scope));
+    if (n < OTHER_MAX) boxes.push(procBox(p, n, null, scope));
+    return '<div class="card proc other" data-card="p:' + p.id + '" style="--c: var(--oth)">' +
+      '<div class="card-head"><span class="card-title">' + esc(p.name) + '</span>' +
+      '<span class="card-count">' + (n ? n + ' logged' : 'None logged') + '</span></div>' +
+      '<div class="boxes slot-grid">' + boxes.join('') + '</div></div>';
+  }
+
   function procCard(p, scope, opts = {}) {
+    if (p.kind === 'other') return otherCard(p, scope);
     const slots = slotsOf(p);
     const n = slots.filter(Boolean).length;
     const complete = n === p.total;
@@ -977,7 +1087,7 @@ const ROTATION = {
     const shown = nextOrder.map(id => PROC_BY_ID[id]);
     $('#next-procs').innerHTML = shown.length
       ? shown.map(p => procCard(p, 'n', { labels: true, kind: true, open: true })).join('')
-      : '<p class="empty">All 25 procedures are complete.</p>';
+      : '<p class="empty">All ' + COUNTED.length + ' procedures are complete.</p>';
 
     const bt = blockToday();
     const b = bt.b;
@@ -1015,6 +1125,20 @@ const ROTATION = {
         ? shown.map(p => procCard(p, 'p', { open: filter === 'complete' })).join('') : empty;
       $(kind === 'priority' ? '#pri-count' : '#req-count').textContent = done.length + ' of ' + list.length + ' complete';
     });
+    const others = PROC.filter(p => p.kind === 'other');
+    const logged = others.reduce((a, p) => a + slotsOf(p).length, 0);
+    $('#oth-sec').hidden = filter === 'complete';
+    $('#oth-list').innerHTML = others.map(p => procCard(p, 'p')).join('');
+    $('#oth-count').textContent = logged ? logged + ' logged' : 'Not counted';
+    const n = signedOff();
+    $('#proc-sum-n').textContent = n + ' of ' + TOTAL_SIGN_OFFS;
+    $('#proc-sum-bar').style.width = Math.min(100, (n / TOTAL_SIGN_OFFS) * 100) + '%';
+    $('#proc-sum-bar').parentElement.setAttribute('aria-valuenow', String(n));
+    $('#proc-sum-aim').textContent = n >= TOTAL_SIGN_OFFS
+      ? 'All ' + TOTAL_SIGN_OFFS + ' mandatory sign offs done.'
+      : n >= YEAR4_AIM
+        ? 'Past the Year 4 aim of ' + YEAR4_AIM + '. All ' + TOTAL_SIGN_OFFS + ' are due by the end of Year 5.'
+        : 'Aim for ' + YEAR4_AIM + ' by the end of Year 4 and all ' + TOTAL_SIGN_OFFS + ' by the end of Year 5.';
   }
 
   /* ---------- Blocks ---------- */
@@ -1097,7 +1221,19 @@ const ROTATION = {
     return -1;
   }
   function tapBox(kind, key, i, scope) {
-    if (kind === 'p') {
+    if (kind === 'p' && PROC_BY_ID[key].kind === 'other') {
+      const p = PROC_BY_ID[key];
+      const dates = slotsOf(p).slice();
+      if (dates[i]) return openBox(kind, key, i);
+      if (dates.length >= OTHER_MAX) return;
+      snapshot('Logged');
+      dates.push(today());
+      state.p[p.id] = dates;
+      keepProc.add(p.id);
+      save();
+      lastSlot = { kind, key, i: dates.length - 1 };
+      refresh(scope + '|p|' + key + '|' + (dates.length - 1));
+    } else if (kind === 'p') {
       const p = PROC_BY_ID[key];
       const slots = slotsOf(p).slice();
       if (slots[i]) return openBox(kind, key, i);
@@ -1168,7 +1304,8 @@ const ROTATION = {
       const p = PROC_BY_ID[key];
       snapshot(procSlotLabel(p, i).replace('Competency assessment', 'Competency') + (val ? ' dated ' + fmtShort(val) : ' cleared'));
       const slots = slotsOf(p).slice();
-      slots[i] = val;
+      if (p.kind === 'other' && !val) slots.splice(i, 1); // Others keep no gaps
+      else slots[i] = val;
       keepProc.add(p.id);
       if (slots.some(Boolean)) state.p[p.id] = slots; else delete state.p[p.id];
     } else {
@@ -1453,7 +1590,7 @@ const ROTATION = {
   const idbGet = k => idb('readonly', s => s.get(k));
   const idbSet = (k, v) => idb('readwrite', s => s.put(v, k));
 
-  const exportData = () => JSON.stringify({ app: 'y4signoffs', v: 3, exportedAt: new Date().toISOString(), section: state.section, p: state.p, b: state.b }, null, 1);
+  const exportData = () => JSON.stringify({ app: 'y4signoffs', v: DATA_V, appVersion: APP_VERSION, exportedAt: new Date().toISOString(), section: state.section, p: state.p, b: state.b }, null, 1);
   const fileName = () => 'sign-offs-backup-' + today() + '.json';
 
   async function writeHandle() {
@@ -1571,6 +1708,7 @@ const ROTATION = {
     el.textContent = msg;
     el.classList.toggle('warn', warn);
     $('#more-section').textContent = state.section ? 'Section ' + state.section : 'Not chosen yet';
+    $('#more-version').textContent = 'Version ' + APP_VERSION;
     let standalone = false;
     try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { /* ignore */ }
     $('#install-tip').hidden = standalone;
@@ -1587,6 +1725,35 @@ const ROTATION = {
     if (msg) $('#reminder-text').textContent = msg;
   }
 
+  /* ---------- what's new ---------- */
+  const SEEN_KEY = 'y4signoffs.seen';
+  const dlgChanges = $('#dlg-changes');
+  function openChanges(note) {
+    $('#changes-list').innerHTML = CHANGES.map(c =>
+      '<section><h3>Version ' + esc(c.v) + ', ' + fmtLong(c.date) + '</h3><ul>' + c.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></section>').join('');
+    const el = $('#changes-note');
+    el.textContent = note || '';
+    el.hidden = !note;
+    showDialog(dlgChanges);
+  }
+  $('#open-changes').addEventListener('click', () => {
+    const more = $('#dlg-more');
+    more._opener = null;
+    closeDialog(more);
+    openChanges(null);
+    dlgChanges._opener = $('#nav-more');
+  });
+  // Shown once to people who used an earlier version. New users never see it.
+  function maybeShowChanges() {
+    let seen = null;
+    try { seen = localStorage.getItem(SEEN_KEY); localStorage.setItem(SEEN_KEY, APP_VERSION); } catch (e) { return; }
+    if (seen === APP_VERSION || !state.section) return;
+    const note = movedDates
+      ? 'Your ' + plural(movedDates, 'date', 'dates') + ' for the six procedures that moved ' + (movedDates === 1 ? 'is' : 'are') + ' kept under Others on the Procedures tab.'
+      : 'Everything you logged before is kept.';
+    openChanges('Updated to version ' + APP_VERSION + '. ' + note);
+  }
+
   /* ---------- boot ---------- */
   load();
   if (state.section) setSection(state.section);
@@ -1595,6 +1762,7 @@ const ROTATION = {
   }
   route();
   renderStatus();
+  maybeShowChanges();
 
   if ('showSaveFilePicker' in window) {
     idbGet('handle').then(async hnd => {
